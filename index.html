@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends Zone World</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        header h1 {
+            color: #00e5ff;
+            font-size: 35px;
+        }
+
+        header p {
+            margin-top: 10px;
+            color: #ddd;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: 60px 15px;
+        }
+
+        .welcome h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            color: #ddd;
+            line-height: 1.6;
+        }
+
+        .login-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 30px;
+            background: #00e5ff;
+            color: #111;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>FRIENDS ZONE WORLD</h1>
+    <p>Your Friends, Your World</p>
+</header>
+
+<section class="welcome">
+    <h2>Welcome to Friends Zone World!</h2>
+    <p>Chat with friends, create groups and enjoy calls.</p>
+    <a href="#" class="login-btn">Get Started</a>
+</section>
+
+
+
+<div id="auth-section" style="text-align:center; margin:40px 15px;">
+
+    <h2>Create Your Account</h2>
+
+    <input id="userName" type="text"
+    placeholder="Enter Your Name"
+    style="padding:12px; margin:10px; border-radius:8px;">
+
+    <br>
+
+    <input id="userEmail" type="email"
+    placeholder="Enter Your Email"
+    style="padding:12px; margin:10px; border-radius:8px;">
+
+    <br>
+
+    <input id="userPassword" type="password"
+    placeholder="Create Password"
+    style="padding:12px; margin:10px; border-radius:8px;">
+
+    <br>
+
+    <button id="signupBtn">
+        Create Account
+    </button>
+
+    <button id="loginBtn">
+        Login
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: ""AIzaSyA8W60-UBW8zZzocNHKKfjivIyB79VufR0",",
+    authDomain: "friends-zone-world.firebaseapp.com",
+    projectId: "friends-zone-world",
+    storageBucket: "friends-zone-world.firebasestorage.app",
+    messagingSenderId: "885525784542",
+    appId: "1:885525784542:web:0334a4c49b1fd016925f4f"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const nameInput = document.getElementById("userName");
+const emailInput = document.getElementById("userEmail");
+const passwordInput = document.getElementById("userPassword");
+const message = document.getElementById("message");
+
+document.getElementById("signupBtn").addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!name || !email || !password) {
+        message.textContent = "Please fill all details!";
+        return;
+    }
+
+    try {
+        const result = await createUserWithEmailAndPassword(
+            auth, email, password
+        );
+
+        await updateProfile(result.user, {
+            displayName: name
+        });
+
+        message.textContent = "Account created successfully! Welcome " + name;
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "Login successful! Welcome back!";
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+</script>
+
+
+</script>
+
+</body>
+</html>
