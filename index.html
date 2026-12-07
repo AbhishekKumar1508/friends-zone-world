@@ -110,6 +110,41 @@
 
 </div>
 
+<!-- FRIENDS ZONE DASHBOARD -->
+<div id="dashboard" style="display:none; padding:20px; text-align:center; color:white;">
+
+    <h1>❤️ Friends Zone World</h1>
+    <h2>Welcome to Your Dashboard!</h2>
+
+    <p>Your Friends, Your World</p>
+
+    <hr>
+
+    <h3>Choose What You Want</h3>
+
+    <button>👤 My Profile</button>
+    <br><br>
+
+    <button>💬 Personal Chat</button>
+    <br><br>
+
+    <button>👥 Group Chat</button>
+    <br><br>
+
+    <button>📞 Audio Call</button>
+    <br><br>
+
+    <button>🎥 Video Call</button>
+    <br><br>
+
+    <button>👥 Group Video Call</button>
+    <br><br>
+
+    <button id="logoutBtn">Logout</button>
+
+</div>
+<!-- DASHBOARD END -->
+
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -118,7 +153,8 @@ import {
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    updateProfile
+    updateProfile,
+    signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -170,13 +206,24 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
     try {
         await signInWithEmailAndPassword(auth, email, password);
         message.textContent = "Login successful! Welcome back!";
+        document.getElementById("auth-section").style.display = "none";
+document.getElementById("dashboard").style.display = "block";
     } catch (error) {
         message.textContent = error.message;
     }
 });
-</script>
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+        await signOut(auth);
 
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("auth-section").style.display = "block";
 
+        message.textContent = "Logout successful!";
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
 </script>
 
 </body>
