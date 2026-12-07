@@ -122,7 +122,7 @@
 
     <h3>Choose What You Want</h3>
 
-    <button>👤 My Profile</button>
+    <button id="profileBtn">👤 My Profile</button>
     <br><br>
 
     <button>💬 Personal Chat</button>
@@ -143,6 +143,35 @@
     <button id="logoutBtn">Logout</button>
 
 </div>
+<!-- MY PROFILE SECTION -->
+
+<div id="profile-section" style="display:none; text-align:center; padding:25px;">
+
+    <h2>👤 My Profile</h2>
+
+    <br>
+
+    <img id="profilePhoto"
+    src=""
+    style="width:120px; height:120px; border-radius:50%; object-fit:cover;">
+
+    <br><br>
+
+    <input type="file" id="photoInput" accept="image/*">
+
+    <br><br>
+
+    <h3 id="profileName">Your Name</h3>
+
+    <p id="profileEmail">Your Email</p>
+
+    <br>
+
+    <button id="backDashboard">Back to Dashboard</button>
+
+</div>
+
+<!-- MY PROFILE END -->
 <!-- DASHBOARD END -->
 
 
@@ -211,6 +240,76 @@ document.getElementById("dashboard").style.display = "block";
     } catch (error) {
         message.textContent = error.message;
     }
+});
+// OPEN MY PROFILE
+
+document.getElementById("profileBtn").addEventListener("click", () => {
+
+    const user = auth.currentUser;
+
+    if (user) {
+        document.getElementById("profileName").textContent =
+            user.displayName || "Your Name";
+
+        document.getElementById("profileEmail").textContent =
+            user.email;
+
+        document.getElementById("dashboard").style.display = "none";
+
+        document.getElementById("profile-section").style.display = "block";
+    }
+
+});
+
+// BACK TO DASHBOARD
+// SAVE PROFILE PHOTO
+
+document.getElementById("photoInput").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image!");
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        alert("Photo size must be less than 2 MB!");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function() {
+
+        localStorage.setItem("myProfilePhoto", reader.result);
+
+        document.getElementById("profilePhoto").src = reader.result;
+
+        alert("Profile photo saved successfully!");
+
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+// LOAD SAVED PHOTO
+
+const savedPhoto = localStorage.getItem("myProfilePhoto");
+
+if (savedPhoto) {
+    document.getElementById("profilePhoto").src = savedPhoto;
+}
+
+document.getElementById("backDashboard").addEventListener("click", () => {
+
+    document.getElementById("profile-section").style.display = "none";
+
+    document.getElementById("dashboard").style.display = "block";
+
 });
 document.getElementById("logoutBtn").addEventListener("click", async () => {
     try {
