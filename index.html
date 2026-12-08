@@ -256,6 +256,20 @@ document.getElementById("signupBtn").addEventListener("click", async () => {
         });
 
         if (error) throw error;
+const user = data.user;
+
+if (user) {
+    const { error: profileError } = await supabase
+        .from("profiles")
+        .insert([
+            {
+                id: user.id,
+                email: user.email
+            }
+        ]);
+
+    if (profileError) throw profileError;
+}
 
         message.textContent = "Account created successfully! Welcome " + name;
 
