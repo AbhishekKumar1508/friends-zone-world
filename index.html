@@ -125,7 +125,7 @@
     <button id="profileBtn">👤 My Profile</button>
     <br><br>
 
-    <button>💬 Personal Chat</button>
+    <button id="personalChatBtn">💬 Personal Chat</button>
     <br><br>
 
     <button>👥 Group Chat</button>
@@ -172,36 +172,67 @@
 </div>
 
 <!-- MY PROFILE END -->
+<!-- PERSONAL CHAT SECTION -->
+
+<div id="personal-chat-section" style="display:none; padding:20px; text-align:center;">
+
+    <h2>💬 Personal Chat</h2>
+
+    <br>
+
+    <input
+        type="email"
+        id="receiverEmail"
+        placeholder="Enter Friend's Email"
+        style="padding:12px; width:250px; border-radius:8px;"
+    >
+
+    <br><br>
+
+    <button id="startChatBtn">Start Chat</button>
+
+    <br><br>
+
+    <div id="chatMessages"
+         style="height:300px; overflow-y:auto; background:white; color:black; padding:15px; border-radius:10px;">
+    </div>
+
+    <br>
+
+    <input
+        type="text"
+        id="chatMessage"
+        placeholder="Type your message..."
+        style="padding:12px; width:250px; border-radius:8px;"
+    >
+
+    <button id="sendMessageBtn">Send</button>
+
+    <br><br>
+
+    <button id="backFromChat">Back to Dashboard</button>
+
+</div>
+
+<!-- PERSONAL CHAT END -->
 <!-- DASHBOARD END -->
 
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  const SUPABASE_URL = "https://npqphwuraohtayfrfbnb.supabase.co";
 
-import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    updateProfile,
-    signOut
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+const SUPABASE_KEY = "sb_publishable_FPs3TrnN8eYkD4yIDdC69Q_SNaGSvNJ";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyA8W60-UBW8zZzocNHKKfjivIyB79VufR0",
-    authDomain: "friends-zone-world.firebaseapp.com",
-    projectId: "friends-zone-world",
-    storageBucket: "friends-zone-world.firebasestorage.app",
-    messagingSenderId: "885525784542",
-    appId: "1:885525784542:web:0334a4c49b1fd016925f4f"
-};
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+
 
 const nameInput = document.getElementById("userName");
 const emailInput = document.getElementById("userEmail");
 const passwordInput = document.getElementById("userPassword");
 const message = document.getElementById("message");
+
 
 document.getElementById("signupBtn").addEventListener("click", async () => {
     const name = nameInput.value.trim();
@@ -214,50 +245,95 @@ document.getElementById("signupBtn").addEventListener("click", async () => {
     }
 
     try {
-        const result = await createUserWithEmailAndPassword(
-            auth, email, password
-        );
-
-        await updateProfile(result.user, {
-            displayName: name
+        const { data, error } = await supabase.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    full_name: name
+                }
+            }
         });
 
+        if (error) throw error;
+
         message.textContent = "Account created successfully! Welcome " + name;
+
     } catch (error) {
         message.textContent = error.message;
     }
 });
+
 
 document.getElementById("loginBtn").addEventListener("click", async () => {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
+    if (!email || !password) {
+        message.textContent = "Please enter email and password!";
+        return;
+    }
+
     try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
         message.textContent = "Login successful! Welcome back!";
+
         document.getElementById("auth-section").style.display = "none";
-document.getElementById("dashboard").style.display = "block";
+        document.getElementById("dashboard").style.display = "block";
+
     } catch (error) {
         message.textContent = error.message;
     }
 });
+
+// OPEN PERSONAL CHAT
+
+document.getElementById("personalChatBtn").addEventListener("click", () => {
+
+    document.getElementById("dashboard").style.display = "none";
+
+    document.getElementById("personal-chat-section").style.display = "block";
+
+});
+
+// BACK TO DASHBOARD FROM CHAT
+
+document.getElementById("backFromChat").addEventListener("click", () => {
+
+    document.getElementById("personal-chat-section").style.display = "none";
+
+    document.getElementById("dashboard").style.display = "block";
+
+});
 // OPEN MY PROFILE
 
-document.getElementById("profileBtn").addEventListener("click", () => {
 
-    const user = auth.currentUser;
+document.getElementById("profileBtn").addEventListener("click", async () => {
 
-    if (user) {
-        document.getElementById("profileName").textContent =
-            user.displayName || "Your Name";
+    const { data, error } = await supabase.auth.getUser();
 
-        document.getElementById("profileEmail").textContent =
-            user.email;
-
-        document.getElementById("dashboard").style.display = "none";
-
-        document.getElementById("profile-section").style.display = "block";
+    if (error || !data.user) {
+        message.textContent = "Please login first!";
+        return;
     }
+
+    const user = data.user;
+
+    document.getElementById("profileName").textContent =
+        user.user_metadata.full_name || "Your Name";
+
+    document.getElementById("profileEmail").textContent =
+        user.email;
+
+    document.getElementById("dashboard").style.display = "none";
+
+    document.getElementById("profile-section").style.display = "block";
 
 });
 
@@ -311,18 +387,27 @@ document.getElementById("backDashboard").addEventListener("click", () => {
     document.getElementById("dashboard").style.display = "block";
 
 });
+
 document.getElementById("logoutBtn").addEventListener("click", async () => {
+
     try {
-        await signOut(auth);
+        const { error } = await supabase.auth.signOut();
+
+        if (error) throw error;
 
         document.getElementById("dashboard").style.display = "none";
+        document.getElementById("profile-section").style.display = "none";
+        document.getElementById("personal-chat-section").style.display = "none";
         document.getElementById("auth-section").style.display = "block";
 
         message.textContent = "Logout successful!";
+
     } catch (error) {
         message.textContent = error.message;
     }
+
 });
+
 </script>
 
 </body>
